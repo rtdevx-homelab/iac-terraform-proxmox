@@ -112,7 +112,7 @@ module "srv-ansible1" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "DD:22:BC:3C:66:38"
+  mac_address = "3A:70:C8:AD:C6:13"
  
 }
 
@@ -129,7 +129,7 @@ module "srv-ansible2" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "CB:38:8B:74:36:73"
+  mac_address = "EE:9C:5C:BD:E1:F3"
  
 }
 
@@ -146,7 +146,7 @@ module "srv-ghactions1" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "CD:89:13:BA:2E:30"
+  mac_address = "2E:A0:EB:95:D3:5F"
 
 }
 
@@ -163,7 +163,7 @@ module "srv-ghactions2" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "EB:44:D6:83:68:94"
+  mac_address = "AA:1E:86:B1:8A:AF"
   
 }
 
@@ -180,7 +180,7 @@ module "srv-test1" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "A3:E1:35:D2:2E:06"
+  mac_address = "2E:A0:EB:95:D3:5F"
 
 }
 
@@ -214,6 +214,6 @@ module "srv-test3" {
   memory = 4096
   disk_size = 20
 
-  mac_address = "75:F6:32:E2:5C:E6"
+  mac_address = "2E:0F:EE:86:4F:B2"
 
 }
