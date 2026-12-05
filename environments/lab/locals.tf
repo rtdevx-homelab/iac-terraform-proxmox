@@ -146,7 +146,7 @@ locals {
 
 # INFO: Define Proxmox Resource Pools
 
-# NOTE: Pools are defined in pools.tf
+# NOTE: Pools are defined in vm_pools.tf
 
 locals {
 
