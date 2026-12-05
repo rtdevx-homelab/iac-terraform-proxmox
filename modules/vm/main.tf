@@ -18,11 +18,19 @@ resource "proxmox_virtual_environment_vm" "this" {
     vm_id = var.template_id
   }
 
+  cpu {
+    cores = var.cpu
+  }
+
+  memory {
+    dedicated = var.memory
+  }
+
   disk {
-    datastore_id = "ceph-pool-nvme"    
+    datastore_id = "ceph-pool-nvme"
     interface    = "scsi0"
-    size = var.disk_size
-  }  
+    size         = var.disk_size
+  }
 
   network_device {
     bridge      = "vmbr0"
@@ -30,7 +38,7 @@ resource "proxmox_virtual_environment_vm" "this" {
   }
 
   initialization {
-    
+
     datastore_id = "ceph-pool-nvme"
 
     ip_config {
@@ -46,7 +54,7 @@ resource "proxmox_virtual_environment_vm" "this" {
         local.ssh_public_key
       ]
     }
-  }  
+  }
 
 }
 

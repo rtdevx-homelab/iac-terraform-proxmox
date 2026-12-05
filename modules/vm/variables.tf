@@ -19,12 +19,12 @@ variable "vm_id" {
 # INFO: Optional Variables (has a default value)
 
 variable "cpu" {
-  type = number
+  type    = number
   default = 1
 }
 
 variable "disk_size" {
-  type = number
+  type    = number
   default = 15
 }
 
@@ -34,11 +34,11 @@ variable "ha_enabled" {
 }
 
 variable "memory" {
-  type = number
+  type    = number
   default = 4096
 }
 
 variable "template_id" {
-  type = number
+  type    = number
   default = 901
 }
