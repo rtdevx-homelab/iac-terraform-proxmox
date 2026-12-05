@@ -1,5 +1,7 @@
 # INFO: Local Configurations
 
+# INFO: VM Related Configurations
+
 locals {
 
   # INFO: Define Docker Swarm Managers
@@ -12,6 +14,7 @@ locals {
       cpu       = 2
       memory    = 4096
       disk_size = 20
+
     }
     "srv-swrm-mgr2" = {
       name        = "srv-swrm-mgr2"
@@ -138,5 +141,18 @@ locals {
       disk_size = 20
     }
   }
+
+}
+
+# INFO: Define Proxmox Resource Pools
+
+# NOTE: Pools are defined in pools.tf
+
+locals {
+
+  terraform_swarm_pool     = proxmox_virtual_environment_pool.terraform_swarm.pool_id
+  terraform_ansible_pool   = proxmox_virtual_environment_pool.terraform_ansible.pool_id
+  terraform_ghactions_pool = proxmox_virtual_environment_pool.terraform_ghactions.pool_id
+  terraform_test_pool      = proxmox_virtual_environment_pool.terraform_test.pool_id
 
 }

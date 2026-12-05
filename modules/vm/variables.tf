@@ -16,6 +16,10 @@ variable "vm_id" {
   type = number
 }
 
+variable "pool_id" {
+  type = string
+}
+
 # INFO: Optional Variables (has a default value)
 
 variable "cpu" {

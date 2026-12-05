@@ -6,6 +6,7 @@ resource "proxmox_virtual_environment_vm" "this" {
   name      = var.name
   node_name = var.node_name
   vm_id     = var.vm_id
+  pool_id   = var.pool_id
   tags      = ["terraform", "ubuntu"]
 
   protection = false
@@ -69,14 +70,3 @@ resource "proxmox_haresource" "this" {
   failback       = true
   auto_rebalance = true
 }
-
-/*
-
-# INFO: Create Resource Pool
-
-resource "proxmox_virtual_environment_pool" "terraform" {
-  comment = "Managed by Terraform"
-  pool_id = "Terraform"
-}
-
-*/

@@ -15,6 +15,8 @@ module "srv_swarm_manager" {
   node_name   = "pve2"
   template_id = 901
 
+  pool_id = local.terraform_swarm_pool
+
 }
 
 # INFO: Build Docker Swarm Nodes
@@ -33,6 +35,8 @@ module "srv_swarm_nodes" {
 
   node_name   = "pve2"
   template_id = 901
+
+  pool_id = local.terraform_swarm_pool
 
   depends_on = [module.srv_swarm_manager] # NOTE: Parallel builds saturate disk I/O. Wait.
 
@@ -55,6 +59,8 @@ module "srv_ansible" {
   node_name   = "pve2"
   template_id = 901
 
+  pool_id = local.terraform_ansible_pool
+
   depends_on = [module.srv_swarm_nodes] # NOTE: Parallel builds saturate disk I/O. Wait.
 }
 
@@ -74,6 +80,8 @@ module "srv_ghactions" {
 
   node_name   = "pve2"
   template_id = 901
+
+  pool_id = local.terraform_ghactions_pool
 
   depends_on = [module.srv_ansible] # NOTE: Parallel builds saturate disk I/O. Wait.
 }
@@ -95,25 +103,7 @@ module "srv_test" {
   node_name   = "pve2"
   template_id = 901
 
+  pool_id = local.terraform_test_pool
+
   depends_on = [module.srv_ghactions] # NOTE: Parallel builds saturate disk I/O. Wait.
 }
-
-/*
-
-# INFO: HA rules
-
-resource "proxmox_harule" "keep_swrm_mgr_apart" {
-  rule    = "keep_swrm_mgr_apart"
-  type    = "resource-affinity"
-  comment = "Spread 2 Docker Swarm Managers across nodes"
-  resources = [
-    "vm:${local.srv_swarm_manager.srv-swrm-mgr1.vm_id}",
-    "vm:${local.srv_swarm_manager.srv-swrm-mgr2.vm_id}"
-  ]
-  affinity = "negative"
-
-  #depends_on = [module.proxmox_haresource.this]
-
-}
-
-*/
