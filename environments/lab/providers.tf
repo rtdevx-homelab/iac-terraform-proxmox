@@ -7,6 +7,11 @@ terraform {
       source  = "bpg/proxmox"
       version = "~> 0.80"
     }
+
+    time = {
+      source = "hashicorp/time"
+    }
+
   }
 }
 
