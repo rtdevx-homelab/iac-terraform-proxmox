@@ -56,6 +56,35 @@ Verify:
 env | grep TF_VAR
 ```
 
+### Packages
+
+#### apt
+
+```SHELL
+sudo apt update && sudo apt install -y git unzip jq curl vim awscli tree qemu-guest-agent && sudo reboot
+```
+
+#### terraform
+
+```SHELL
+wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+```
+
+```SHELL
+sudo apt update && sudo apt install -y terraform
+```
+
+#### Ansible
+
+```SHELL
+sudo apt update
+sudo apt install -y software-properties-common
+sudo add-apt-repository --yes --update ppa:ansible/ansible
+sudo apt install -y ansible
+ansible --version
+```
+
 ## Proxmox Server Setup
 
 ```SHELL
