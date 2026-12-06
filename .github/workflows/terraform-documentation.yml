@@ -17,7 +17,7 @@ jobs:
         #dir: ["module-a", "module-b", "modules/module-c"]
         dir: [
           # Core
-          ".", "modules/vm"
+          "/", "modules/vm"
           ]
     steps:
       - uses: actions/checkout@v7
