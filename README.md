@@ -131,6 +131,8 @@ Benefits:
 - NAS snapshots
 - Simple recovery process
 
+>NOTE: QNAP Advanced Folder Permissions must be disabled on the NFS share used for Terraform state storage. Enabling Advanced Folder Permissions can prevent non-root access despite permissive UNIX permissions.
+
 ## Service Account
 
 All managed servers receive a standard automation account: `svc-automation`. The account is provisioned through Terraform and used as the platform automation identity.
