@@ -192,3 +192,50 @@ resource "proxmox_backup_job" "daily_backup_swarm" {
   }
 }
 ```
+<!-- BEGIN_TF_DOCS -->
+## Requirements
+
+| Name | Version |
+|------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12 |
+| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | ~> 0.80 |
+
+## Providers
+
+| Name | Version |
+|------|---------|
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | ~> 0.80 |
+
+## Modules
+
+No modules.
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [proxmox_haresource.this](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/haresource) | resource |
+| [proxmox_virtual_environment_vm.this](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_vm) | resource |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| <a name="input_cpu"></a> [cpu](#input\_cpu) | n/a | `number` | `1` | no |
+| <a name="input_disk_size"></a> [disk\_size](#input\_disk\_size) | n/a | `number` | `15` | no |
+| <a name="input_ha_enabled"></a> [ha\_enabled](#input\_ha\_enabled) | n/a | `bool` | `true` | no |
+| <a name="input_mac_address"></a> [mac\_address](#input\_mac\_address) | n/a | `string` | n/a | yes |
+| <a name="input_memory"></a> [memory](#input\_memory) | n/a | `number` | `4096` | no |
+| <a name="input_name"></a> [name](#input\_name) | n/a | `string` | n/a | yes |
+| <a name="input_node_name"></a> [node\_name](#input\_node\_name) | n/a | `string` | n/a | yes |
+| <a name="input_pool_id"></a> [pool\_id](#input\_pool\_id) | n/a | `string` | n/a | yes |
+| <a name="input_template_id"></a> [template\_id](#input\_template\_id) | n/a | `number` | `901` | no |
+| <a name="input_vm_id"></a> [vm\_id](#input\_vm\_id) | n/a | `number` | n/a | yes |
+
+## Outputs
+
+| Name | Description |
+|------|-------------|
+| <a name="output_vm_id"></a> [vm\_id](#output\_vm\_id) | n/a |
+| <a name="output_vm_name"></a> [vm\_name](#output\_vm\_name) | n/a |
+<!-- END_TF_DOCS -->
