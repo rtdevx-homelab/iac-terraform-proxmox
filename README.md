@@ -1,6 +1,10 @@
 # iac-terraform-proxmox
 Automating Proxmox 3-node cluster with Terraform.
 
+## Modules:
+
+https://github.com/rtdevx-homelab/iac-terraform-proxmox/tree/main/modules/vm#using-the-module
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
