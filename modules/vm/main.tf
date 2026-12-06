@@ -55,7 +55,7 @@ resource "proxmox_virtual_environment_vm" "this" {
         local.ssh_public_key
       ]
     }
-    
+
   }
 
   # NOTE: Prevent VM's from being rebuilt at their designated nodes (node_name = "pve1") every time when terraform re-runs
@@ -63,6 +63,6 @@ resource "proxmox_virtual_environment_vm" "this" {
     ignore_changes = [
       node_name
     ]
-  }  
+  }
 
 }
