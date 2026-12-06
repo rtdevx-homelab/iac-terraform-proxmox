@@ -1,6 +1,6 @@
 # Using the module
 
-File: providers.tf
+_File:_ ../../providers.tf
 
 ```HCL
 # INFO: Required Providers
@@ -28,7 +28,7 @@ provider "proxmox" {
 }
 ```
 
-File: terraform.tf
+_File:_ ../../terraform.tf
 
 ```HCL
 # INFO: Version of terraform
@@ -38,7 +38,7 @@ terraform {
 }
 ```
 
-File: locals.tf
+_File:_ ../../locals.tf
 
 ```HCL
 # INFO: Local Configurations
@@ -91,7 +91,7 @@ locals {
 }
 ```
 
-File: main.tf
+_File:_ ../../main.tf
 
 ```HCL
 # INFO: Build Docker Swarm Managers
@@ -118,7 +118,7 @@ module "srv_swarm_manager" {
 
 ## Module supports creating affinity rules for HA placement if required:
 
-File: vm_ha.hcl
+_File:_ ../../main.tf
 
 ```HCL
 # INFO: HA rules
@@ -155,7 +155,7 @@ resource "proxmox_harule" "keep_swrm_mgr_apart" {
 
 ### Create pool
 
-File: vm_pool.tf
+_File:_ ../../main.tf
 
 ```HCL
 # INFO: Create Resource Pools
@@ -168,7 +168,7 @@ resource "proxmox_virtual_environment_pool" "terraform_swarm" {
 
 ### Create backup policy
 
-File: vm_backup.tf
+_File:_ ../../main.tf
 
 ```HCL
 # INFO: Manages a Proxmox VE cluster backup job.
