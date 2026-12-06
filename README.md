@@ -19,6 +19,16 @@ Until a secrets management solution is implemented, the Proxmox API token is sto
 
 > NOTE: Technical debt. Replace with Vault or equivalent secret management solution in the future.
 
+```SHELL
+#cat /etc/os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+```
+
 Create the configuration directory:
 
 ```bash
