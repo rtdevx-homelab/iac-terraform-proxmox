@@ -34,7 +34,7 @@ vi ~/.config/terraform/proxmox.env
 Add:
 
 ```bash
-export TF_VAR_proxmox_api_url="https://pve1.skynetx.uk:8006/api2/json"
+export TF_VAR_proxmox_api_url="https://<proxmox-url>:8006/api2/json"
 export TF_VAR_proxmox_api_token="terraform@pve!terraform=<token-secret>"
 ```
 
