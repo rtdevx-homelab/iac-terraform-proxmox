@@ -83,10 +83,11 @@ All standard Linux servers are built according to the following baseline:
 - Cloud-Init Enabled
 - Automation Account Provisioned
 
-## Naming Convention
+# Naming Convention
 
 Examples:
 
+```text
 srv-swrm-mgr1
 srv-swrm-mgr2
 srv-swrm-mgr3
@@ -98,31 +99,43 @@ srv-swrm-node3
 srv-ghactions1
 
 srv-test1
+```
 
 Naming follows:
 
-<type>-<service>-<instance>Where possible, names should describe purpose rather than implementation details.
+```text
+<type>-<service>-<instance>
+```
 
-## High Availability
+Where possible, names should describe purpose rather than implementation details.
+
+# High Availability
 
 All production infrastructure is added to Proxmox HA.
+
 Terraform automatically registers workloads as HA resources.
 
 Example:
 
+```text
 Terraform
     ↓
 Create VM
     ↓
 Add VM to HA
+```
 
 Selective affinity rules are used where appropriate.
 
 Example:
 
-Docker Swarm Managers are separated across cluster nodes to improve resilience.
+```text
+Docker Swarm Managers
+```
 
->NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
+are separated across cluster nodes to improve resilience.
+
+> NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
 # Design Decisions
 
