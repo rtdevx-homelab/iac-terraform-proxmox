@@ -2,7 +2,7 @@
 
 Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
-## Features
+# Features
 
 - Modular VM deployment
 - Proxmox HA integration
@@ -13,9 +13,11 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 - Cloud-Init integration
 - Terraform-managed infrastructure
 
-## Modules
+# Modules
 
-- https://github.com/rtdevx-homelab/iac-terraform-proxmox/tree/main/modules/vm#using-the-module
+- [./modules/vm](modules/vm#using-the-module)
+
+# Configure Environment
 
 ## Management Server Setup
 
