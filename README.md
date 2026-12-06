@@ -249,6 +249,13 @@ Destroy infrastructure:
 terraform destroy
 ```
 
+# Related Repositories
+
+| Repository | Purpose |
+|------------|---------|
+| `iac-terraform-proxmox` | Provisions and manages infrastructure including virtual machines, HA resources, resource pools, networking, storage configuration, and cloud-init integration. |
+| `iac-ansible-pull` | Manages operating system configuration, baseline hardening, package installation, updates, and workload-specific server roles using Ansible Pull. |
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
