@@ -4,6 +4,6 @@
 #data "proxmox_haresources" "example_all" {}
 
 # INFO: This will fetch the set of HA resource identifiers that correspond to virtual machines.
-data "proxmox_haresources" "terraform_vms" {
-  type = "vm"
-}
+#data "proxmox_haresources" "terraform_vms" {
+#  type = "vm"
+#}
