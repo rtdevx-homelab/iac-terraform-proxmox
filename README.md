@@ -1,111 +1,83 @@
-# iac-terraform-proxmox
-Automating Proxmox 3-node cluster with Terraform.
-
 # IaC Terraform Proxmox
 
-Infrastructure as Code (IaC) repository used to provision and manage the RTDEVX Homelab platform on Proxmox VE using Terraform.
+Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
-The platform is designed around a small set of principles:
-
-- Terraform manages infrastructure lifecycle.
-- Ansible manages operating system configuration.
-- Proxmox HA manages workload placement.
-- Infrastructure should be reproducible, modular, and documented.
-- Changes should be small, iterative, and reversible.
-
----
-
-# Architecture
-
-```text
-Terraform
-    ↓
-Proxmox API
-    ↓
-Virtual Machines
-    ↓
-Cloud-Init
-    ↓
-Bootstrap
-    ↓
-Ansible Pull
-    ↓
-Role Configuration
-```
-
-Terraform is responsible for infrastructure provisioning only.
-
-Examples:
-
-- Virtual Machines
-- HA Resources
-- Resource Pools
-- Networking
-- Storage Configuration
-- Cloud-Init Bootstrap
-
-Operating system configuration is handled by the companion repository:
-
-```text
-iac-ansible-pull
-```
-
----
-
-# Features
-
-Current functionality includes:
+## Features
 
 - Modular VM deployment
 - Proxmox HA integration
-- Resource Pool management
-- DHCP networking
-- Static MAC assignment
-- Cloud-Init integration
+- Resource Pools
+- Ceph-backed storage
+- DHCP networking with static MAC allocation
 - NFS-backed Terraform state
-- Ceph-backed VM storage
-- Bootstrap service account provisioning
+- Cloud-Init integration
+- Terraform-managed infrastructure
 
 ---
 
-# State Management
+## Management Server Setup
 
-Terraform state is stored on a dedicated NFS datastore mounted on the management server.
+Until a secrets management solution is implemented, the Proxmox API token is stored locally on the management server.
 
-Example:
+> NOTE: Technical debt. Replace with Vault or equivalent secret management solution in the future.
+
+Create the configuration directory:
+
+```bash
+mkdir -p ~/.config/terraform
+```
+
+Create the environment file:
+
+```bash
+vi ~/.config/terraform/proxmox.env
+```
+
+Add:
+
+```bash
+export TF_VAR_proxmox_api_url="https://pve1.skynetx.uk:8006/api2/json"
+export TF_VAR_proxmox_api_token="terraform@pve!terraform=<token-secret>"
+```
+
+Secure the file:
+
+```bash
+chmod 600 ~/.config/terraform/proxmox.env
+```
+
+Load the variables:
+
+```bash
+source ~/.config/terraform/proxmox.env
+```
+
+Verify:
+
+```bash
+env | grep TF_VAR
+```
+
+---
+
+## Terraform State
+
+Terraform state is stored on a dedicated NFS share:
 
 ```text
 /mnt/terraform-state/iac-terraform-proxmox
 ```
-
-Benefits:
-
-- Centralised state storage
-- NAS backups
-- NAS snapshots
-- Simple recovery process
-
 ---
 
-# Service Account
+## Service Account
 
 All managed servers receive a standard automation account:
-
-```text
 svc-automation
-```
-
 The account is provisioned through Terraform and used as the platform automation identity.
-
-Responsibilities:
-
-- Terraform bootstrap access
-- Ansible Pull execution
-- Automation and maintenance tasks
 
 ---
 
-# VM Standard
+## VM Standard
 
 All standard Linux servers are built according to the following baseline:
 
@@ -120,63 +92,33 @@ All standard Linux servers are built according to the following baseline:
 
 ---
 
-# Resource Pools
-
-Infrastructure is organised into Proxmox Resource Pools.
-
-Examples:
-
-```text
-Terraform-Swarm
-Terraform-Ansible
-Terraform-GitHub
-Terraform-Test
-```
-
-Benefits:
-
-- Simplified administration
-- Logical workload separation
-- Backup targeting
-- Future permission delegation
-
----
-
-# High Availability
+## High Availability
 
 All production infrastructure is added to Proxmox HA.
-
 Terraform automatically registers workloads as HA resources.
 
 Example:
 
-```text
 Terraform
     ↓
 Create VM
     ↓
 Add VM to HA
-```
 
 Selective affinity rules are used where appropriate.
 
 Example:
 
-```text
-Docker Swarm Managers
-```
+Docker Swarm Managers are separated across cluster nodes to improve resilience.
 
-are separated across cluster nodes to improve resilience.
-
-> NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
+>NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
 ---
 
-# Naming Convention
+## Naming Convention
 
 Examples:
 
-```text
 srv-swrm-mgr1
 srv-swrm-mgr2
 srv-swrm-mgr3
@@ -188,21 +130,16 @@ srv-swrm-node3
 srv-ghactions1
 
 srv-test1
-```
 
 Naming follows:
 
-```text
-<type>-<service>-<instance>
-```
-
-Where possible, names should describe purpose rather than implementation details.
+<type>-<service>-<instance>Where possible, names should describe purpose rather than implementation details.
 
 ---
 
-# Workflow
+## Standard Workflow
 
-Format Terraform:
+Format code:
 
 ```bash
 terraform fmt -recursive
@@ -234,40 +171,27 @@ terraform destroy
 
 ---
 
-# Design Decisions
+## Platform Principles
 
-The platform intentionally separates responsibilities:
-
-| Component | Responsibility |
-|------------|---------------|
-| Terraform | Infrastructure lifecycle |
-| Proxmox HA | Runtime workload placement |
-| Cloud-Init | Initial bootstrap |
-| Ansible Pull | Operating system configuration |
-| Docker Roles | Container platform configuration |
-
-This keeps each layer focused on a single responsibility and reduces operational complexity.
+- Terraform manages infrastructure.
+- Proxmox HA manages runtime placement.
+- Cloud-Init handles bootstrap.
+- Ansible Pull manages operating system configuration.
+- Infrastructure should be simple, reproducible, and documented.
 
 ---
 
-# Future Enhancements
+## Related Repositories
 
-Planned improvements include:
+```text
+iac-terraform-proxmox
+    ↓
+Infrastructure
 
-- Automated bootstrap execution through Cloud-Init
-- Docker role integration
-- Docker Swarm deployment
-- GitHub Actions runner deployment
-- Monitoring and observability
-- Secret management
-- Multi-node affinity policies
-- Desktop management through Ansible Pull
-
----
-
-# License
-
-This project is licensed under the MIT License.
+iac-ansible-pull
+    ↓
+Configuration Management
+```
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
