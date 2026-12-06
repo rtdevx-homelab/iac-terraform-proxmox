@@ -57,4 +57,11 @@ resource "proxmox_virtual_environment_vm" "this" {
     }
   }
 
+  # NOTE: Prevent VM's from being rebuilt at their designated nodes (node_name = "pve1") every time when terraform re-runs
+  lifecycle {
+    ignore_changes = [
+      node_name
+    ]
+  }  
+
 }

@@ -12,7 +12,7 @@ module "srv_swarm_manager" {
   disk_size   = each.value.disk_size
   mac_address = each.value.mac_address
 
-  node_name   = "pve2"
+  node_name   = "pve1"
   template_id = 901
 
   pool_id = local.terraform_swarm_pool
@@ -33,7 +33,7 @@ module "srv_swarm_nodes" {
   disk_size   = each.value.disk_size
   mac_address = each.value.mac_address
 
-  node_name   = "pve2"
+  node_name   = "pve1"
   template_id = 901
 
   pool_id = local.terraform_swarm_pool
@@ -56,7 +56,7 @@ module "srv_ansible" {
   disk_size   = each.value.disk_size
   mac_address = each.value.mac_address
 
-  node_name   = "pve2"
+  node_name   = "pve1"
   template_id = 901
 
   pool_id = local.terraform_ansible_pool
@@ -78,7 +78,7 @@ module "srv_ghactions" {
   disk_size   = each.value.disk_size
   mac_address = each.value.mac_address
 
-  node_name   = "pve2"
+  node_name   = "pve1"
   template_id = 901
 
   pool_id = local.terraform_ghactions_pool
@@ -100,7 +100,7 @@ module "srv_test" {
   disk_size   = each.value.disk_size
   mac_address = each.value.mac_address
 
-  node_name   = "pve2"
+  node_name   = "pve1"
   template_id = 901
 
   pool_id = local.terraform_test_pool
