@@ -9,9 +9,9 @@ resource "time_sleep" "wait_for_ha_registration" {
   create_duration = "30s"
 }
 
-# INFO: Separate 2 Docker Swarm Managers
+# ! Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
-# Note: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
+# INFO: Separate 2 Docker Swarm Managers
 
 resource "proxmox_harule" "keep_swrm_mgr_apart" {
   rule    = "keep_swrm_mgr_apart"
@@ -28,8 +28,6 @@ resource "proxmox_harule" "keep_swrm_mgr_apart" {
 }
 
 # INFO: Separate 2 Docker Swarm Nodes
-
-# Note: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
 resource "proxmox_harule" "keep_swrm_node_apart" {
   rule    = "keep_swrm_node_apart"
