@@ -13,8 +13,6 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 - Cloud-Init integration
 - Terraform-managed infrastructure
 
----
-
 ## Management Server Setup
 
 Until a secrets management solution is implemented, the Proxmox API token is stored locally on the management server.
@@ -58,8 +56,6 @@ Verify:
 env | grep TF_VAR
 ```
 
----
-
 ## Terraform State
 
 Terraform state is stored on a dedicated NFS share:
@@ -67,15 +63,12 @@ Terraform state is stored on a dedicated NFS share:
 ```text
 /mnt/terraform-state/iac-terraform-proxmox
 ```
----
 
 ## Service Account
 
 All managed servers receive a standard automation account:
 svc-automation
 The account is provisioned through Terraform and used as the platform automation identity.
-
----
 
 ## VM Standard
 
@@ -89,8 +82,6 @@ All standard Linux servers are built according to the following baseline:
 - Resource Pool Membership
 - Cloud-Init Enabled
 - Automation Account Provisioned
-
----
 
 ## High Availability
 
@@ -113,8 +104,6 @@ Docker Swarm Managers are separated across cluster nodes to improve resilience.
 
 >NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
----
-
 ## Naming Convention
 
 Examples:
@@ -134,8 +123,6 @@ srv-test1
 Naming follows:
 
 <type>-<service>-<instance>Where possible, names should describe purpose rather than implementation details.
-
----
 
 ## Standard Workflow
 
@@ -169,8 +156,6 @@ Destroy infrastructure:
 terraform destroy
 ```
 
----
-
 ## Platform Principles
 
 - Terraform manages infrastructure.
@@ -178,8 +163,6 @@ terraform destroy
 - Cloud-Init handles bootstrap.
 - Ansible Pull manages operating system configuration.
 - Infrastructure should be simple, reproducible, and documented.
-
----
 
 ## Related Repositories
 
