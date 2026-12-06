@@ -2,9 +2,9 @@
 # ? https://terraform-docs.io/
 # ? https://github.com/terraform-docs/terraform-docs/
 
-name: 01-00-Generate-Terraform-Docs
+name: 01-Generate-Terraform-Docs
 on:
-  #pull_request:
+  pull_request:
   push:
     branches:
       - main
@@ -14,16 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        #dir: ["module-a", "module-b", "modules/module-c"]
         dir: [
-          # Core
           "./", 
           "modules/vm"
           ]
     steps:
       - uses: actions/checkout@v7
-        #with:
-        #  ref: ${{ github.event.pull_request.head.ref }}
 
       - name: Render terraform docs for directory
         uses: terraform-docs/gh-actions@main
