@@ -151,7 +151,7 @@ resource "proxmox_harule" "keep_swrm_mgr_apart" {
 }
 ```
 
-## Module supports enabbling backups for pool-members
+## Module supports enabling backups for pool-members
 
 ### Create pool
 
