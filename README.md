@@ -17,7 +17,7 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 - [./modules/vm](modules/vm#using-the-module)
 
-# Configure Environment
+# Prerequisites
 
 ## Management Server Setup
 
@@ -25,14 +25,13 @@ Until a secrets management solution is implemented, the Proxmox API token is sto
 
 > NOTE: Technical debt. Replace with Vault or equivalent secret management solution in the future.
 
+### Tested on
+
 ```SHELL
-#cat /etc/os-release
 PRETTY_NAME="Ubuntu 26.04.1 LTS"
 NAME="Ubuntu"
 VERSION_ID="26.04"
 VERSION="26.04.1 LTS (Resolute Raccoon)"
-VERSION_CODENAME=resolute
-ID=ubuntu
 ```
 
 Create the configuration directory:
@@ -74,13 +73,13 @@ env | grep TF_VAR
 
 ### Packages
 
-#### apt
+#### Base Packages
 
 ```SHELL
 sudo apt update && sudo apt install -y git unzip jq curl vim awscli tree qemu-guest-agent && sudo reboot
 ```
 
-#### terraform
+#### Terraform Installation
 
 ```SHELL
 wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
@@ -91,7 +90,7 @@ echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://
 sudo apt update && sudo apt install -y terraform
 ```
 
-#### ansible
+#### Ansible Installation
 
 ```SHELL
 sudo apt update
@@ -138,7 +137,7 @@ All managed servers receive a standard automation account: `svc-automation`. The
 
 ## VM Standard
 
-All standard Linux servers are built according to the following baseline:
+The following baseline is applied to all infrastructure-managed Linux servers:
 
 - Ubuntu Server
 - DHCP Networking
