@@ -83,6 +83,26 @@ All standard Linux servers are built according to the following baseline:
 - Cloud-Init Enabled
 - Automation Account Provisioned
 
+## Naming Convention
+
+Examples:
+
+srv-swrm-mgr1
+srv-swrm-mgr2
+srv-swrm-mgr3
+
+srv-swrm-node1
+srv-swrm-node2
+srv-swrm-node3
+
+srv-ghactions1
+
+srv-test1
+
+Naming follows:
+
+<type>-<service>-<instance>Where possible, names should describe purpose rather than implementation details.
+
 ## High Availability
 
 All production infrastructure is added to Proxmox HA.
@@ -104,25 +124,19 @@ Docker Swarm Managers are separated across cluster nodes to improve resilience.
 
 >NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
-## Naming Convention
+# Design Decisions
 
-Examples:
+The platform intentionally separates responsibilities:
 
-srv-swrm-mgr1
-srv-swrm-mgr2
-srv-swrm-mgr3
+| Component | Responsibility |
+|------------|---------------|
+| Terraform | Infrastructure lifecycle |
+| Proxmox HA | Runtime workload placement |
+| Cloud-Init | Initial bootstrap |
+| Ansible Pull | Operating system configuration |
+| Docker Roles | Container platform configuration |
 
-srv-swrm-node1
-srv-swrm-node2
-srv-swrm-node3
-
-srv-ghactions1
-
-srv-test1
-
-Naming follows:
-
-<type>-<service>-<instance>Where possible, names should describe purpose rather than implementation details.
+This keeps each layer focused on a single responsibility and reduces operational complexity.
 
 ## Standard Workflow
 
@@ -154,26 +168,6 @@ Destroy infrastructure:
 
 ```bash
 terraform destroy
-```
-
-## Platform Principles
-
-- Terraform manages infrastructure.
-- Proxmox HA manages runtime placement.
-- Cloud-Init handles bootstrap.
-- Ansible Pull manages operating system configuration.
-- Infrastructure should be simple, reproducible, and documented.
-
-## Related Repositories
-
-```text
-iac-terraform-proxmox
-    ↓
-Infrastructure
-
-iac-ansible-pull
-    ↓
-Configuration Management
 ```
 
 <!-- BEGIN_TF_DOCS -->
