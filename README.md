@@ -13,6 +13,10 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 - Cloud-Init integration
 - Terraform-managed infrastructure
 
+## Modules
+
+- ./modules/vm#using-the-module
+
 ## Management Server Setup
 
 Until a secrets management solution is implemented, the Proxmox API token is stored locally on the management server.
