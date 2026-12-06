@@ -1,7 +1,7 @@
 # INFO: Build Docker Swarm Managers
 
 module "srv_swarm_manager" {
-  source = "../../modules/vm"
+  source = "./modules/vm"
 
   for_each = local.srv_swarm_manager
 
@@ -22,7 +22,7 @@ module "srv_swarm_manager" {
 # INFO: Build Docker Swarm Nodes
 
 module "srv_swarm_nodes" {
-  source = "../../modules/vm"
+  source = "./modules/vm"
 
   for_each = local.srv_swarm_nodes
 
@@ -45,7 +45,7 @@ module "srv_swarm_nodes" {
 # INFO: Build Ansible servers
 
 module "srv_ansible" {
-  source = "../../modules/vm"
+  source = "./modules/vm"
 
   for_each = local.srv_ansible
 
@@ -67,7 +67,7 @@ module "srv_ansible" {
 # INFO: Build GitHub Actions Runners servers
 
 module "srv_ghactions" {
-  source = "../../modules/vm"
+  source = "./modules/vm"
 
   for_each = local.srv_ghactions
 
@@ -89,7 +89,7 @@ module "srv_ghactions" {
 # INFO: Build Test servers
 
 module "srv_test" {
-  source = "../../modules/vm"
+  source = "./modules/vm"
 
   for_each = local.srv_test
 
