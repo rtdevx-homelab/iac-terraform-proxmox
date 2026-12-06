@@ -119,17 +119,22 @@ pveum user token add terraform@pve provider --privsep 0
 
 ## Terraform State
 
-Terraform state is stored on a dedicated NFS share:
+Terraform state is stored on a dedicated NFS datastore mounted on the management server.
 
 ```text
 /mnt/terraform-state/iac-terraform-proxmox
 ```
 
+Benefits:
+
+- Centralised state storage
+- NAS backups
+- NAS snapshots
+- Simple recovery process
+
 ## Service Account
 
-All managed servers receive a standard automation account:
-svc-automation
-The account is provisioned through Terraform and used as the platform automation identity.
+All managed servers receive a standard automation account: `svc-automation`. The account is provisioned through Terraform and used as the platform automation identity.
 
 ## VM Standard
 
