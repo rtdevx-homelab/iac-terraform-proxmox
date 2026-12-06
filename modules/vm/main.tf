@@ -55,7 +55,7 @@ resource "proxmox_virtual_environment_vm" "this" {
         local.ssh_public_key
       ]
     }
-    user_data_file_id = proxmox_virtual_environment_file.bootstrap.id
+    
   }
 
   # NOTE: Prevent VM's from being rebuilt at their designated nodes (node_name = "pve1") every time when terraform re-runs
