@@ -15,7 +15,7 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 ## Modules
 
-- ./modules/vm#using-the-module
+- https://github.com/rtdevx-homelab/iac-terraform-proxmox/tree/main/modules/vm#using-the-module
 
 ## Management Server Setup
 
