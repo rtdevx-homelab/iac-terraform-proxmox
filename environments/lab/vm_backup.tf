@@ -7,10 +7,10 @@ resource "proxmox_backup_job" "daily_backup_swarm" {
   schedule = "*-*-* 01:30"
   comment  = "Managed by Terraform"
   storage  = "nfs-pve"
-  #all      = true
   pool     = proxmox_virtual_environment_pool.terraform_swarm.id
   mode     = "snapshot"
   compress = "zstd"
+  notes_template = "{{guestname}}, {{vmid}}"
 
   prune_backups = {
     "keep-last"    = "3"
@@ -26,10 +26,10 @@ resource "proxmox_backup_job" "daily_backup_ansible" {
   schedule = "*-*-* 02:30"
   comment  = "Managed by Terraform"
   storage  = "nfs-pve"
-  #all      = true
   pool     = proxmox_virtual_environment_pool.terraform_ansible.id
   mode     = "snapshot"
   compress = "zstd"
+  notes_template = "{{guestname}}, {{vmid}}"
 
   prune_backups = {
     "keep-last"    = "3"
@@ -45,10 +45,10 @@ resource "proxmox_backup_job" "daily_backup_ghactions" {
   schedule = "*-*-* 03:30"
   comment  = "Managed by Terraform"
   storage  = "nfs-pve"
-  #all      = true
   pool     = proxmox_virtual_environment_pool.terraform_ghactions.id
   mode     = "snapshot"
   compress = "zstd"
+  notes_template = "{{guestname}}, {{vmid}}"
 
   prune_backups = {
     "keep-last"    = "3"
