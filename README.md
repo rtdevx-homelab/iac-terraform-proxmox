@@ -56,6 +56,22 @@ Verify:
 env | grep TF_VAR
 ```
 
+## Proxmox Server Setup
+
+```SHELL
+# Create User
+pveum user add terraform@pve
+
+# Create Terraform Role
+pveum role add TerraformRole -privs "VM.Allocate VM.Audit VM.Clone VM.Config.CDROM VM.Config.CPU VM.Config.Cloudinit VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.PowerMgmt VM.GuestAgent.Audit Datastore.AllocateSpace Datastore.Audit Sys.Audit Sys.Modify SDN.Use Sys.Console Pool.Allocate Pool.Audit Datastore.Allocate VM.Backup"
+
+# Assign Terraform Role to Terraform User
+pveum aclmod / -user terraform@pve -role TerraformRole
+
+# Generate API Token to access Proxmox via Terraform
+pveum user token add terraform@pve provider --privsep 0
+```
+
 ## Terraform State
 
 Terraform state is stored on a dedicated NFS share:
