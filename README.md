@@ -330,10 +330,10 @@ The following ADRs capture key architectural decisions made during the design an
 | ADR-005 | NFS-backed Terraform state | Provides centralised state storage with NAS snapshots and backups while keeping the platform simple and self-hosted. |
 | ADR-006 | `svc-automation` standard automation account | Establishes a single automation identity for Terraform, Cloud-Init, Ansible Pull, and future operational tasks. |
 | ADR-007 | DHCP with static MAC reservations | Centralises address management within DNS/DHCP services while maintaining predictable host addressing. |
-| ADR-008 | Cloud-Init bootstrap embedded in the template | Bootstrap is delivered through the Ubuntu Cloud-Init template rather than Terraform uploads, reducing complexity and avoiding SSH dependencies. |
+| ADR-008 | Cloud-Init bootstrap managed through Proxmox template configuration | Bootstrap is delivered through the Ubuntu Cloud-Init template rather than Terraform uploads, reducing complexity and avoiding SSH dependencies. |
 | ADR-009 | Ansible Pull configuration model | Hosts self-configure from Git rather than requiring dedicated Ansible control nodes, inventories, or orchestration infrastructure. |
 | ADR-010 | Resource Pool-based backups | Backup policies are applied to logical workload groups rather than individual VMs, simplifying operations and future scaling. |
-| ADR-011 | Terraform State | Terraform state stored on NFS rather than S3 or Terraform Cloud. |
+| ADR-011 | Terraform state stored on NFS | Provides centralized local state storage with NAS snapshots and backups while avoiding additional cloud dependencies.
 
 # Related Repositories
 
