@@ -21,6 +21,8 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 ## Proxmox Cloudinit image
 
+> NOTE: Ubuntu Cloud-init is an open-source tool designed to automate the initialization and customization of cloud instances during their first boot. It simplifies the process of configuring cloud environments by applying user-defined settings automatically.
+
 Go to proxmox shell:
 
 ```SHELL
