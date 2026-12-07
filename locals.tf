@@ -4,7 +4,7 @@
 
 locals {
 
-  # INFO: Define Docker Swarm Managers
+  # NOTE:Define Docker Swarm Managers
   srv_swarm_manager = {
     "srv-swrm-mgr1" = {
       name        = "srv-swrm-mgr1"
@@ -36,7 +36,7 @@ locals {
     }
   }
 
-  # INFO: Define Docker Swarm Managers  
+  # NOTE: Define Docker Swarm Managers  
   srv_swarm_nodes = {
     "srv-swrm-node1" = {
       name        = "srv-swrm-node1"
@@ -67,7 +67,7 @@ locals {
     }
   }
 
-  # INFO: Define Ansible Servers  
+  # NOTE: Define Ansible Servers  
   srv_ansible = {
     "srv-ansible1" = {
       name        = "srv-ansible1"
@@ -89,7 +89,7 @@ locals {
     }
   }
 
-  # INFO: Define GitHub Actions Runners Servers  
+  # NOTE: Define GitHub Actions Runners Servers  
   srv_ghactions = {
     "srv-ghactions1" = {
       name        = "srv-ghactions1"
@@ -111,7 +111,7 @@ locals {
     }
   }
 
-  # INFO: Define Test Servers  
+  # NOTE: Define Test Servers  
   srv_test = {
     "srv-test1" = {
       name        = "srv-test1"
@@ -145,8 +145,6 @@ locals {
 }
 
 # INFO: Define Proxmox Resource Pools
-
-# NOTE: Pools are defined in vm_pools.tf
 
 locals {
 
