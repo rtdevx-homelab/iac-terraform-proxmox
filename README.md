@@ -19,6 +19,38 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 # Prerequisites
 
+## Proxmox Cloudinit image
+
+Go to proxmox shell:
+
+```SHELL
+# Create VM
+qm create 900 --memory 2048 --core 1 --name tpl-ubuntu-2604-lts --net0 virtio,bridge=vmbr0
+
+# CD into a directory where iso's are located
+cd /mnt/pve/nfs-pve/template/iso
+
+# Import Disk
+qm importdisk 900 noble-server-cloudimg-amd64.img ceph-pool-nvme
+
+# Attach Disk to VM
+qm set 900 --scsihw virtio-scsi-pci -scsi0 ceph-pool-nvme:vm-900-disk-0
+
+# Set cloudinit (mount another CD drive with CloudInit)
+qm set 900 --ide2 ceph-pool-nvme:cloudinit
+
+# Set boot options
+qm set 900 --boot c --bootdisk scsi0
+
+# Create VGA serial port to use Proxmox KVM in the future
+qm set 900 --serial0 socket --vga serial0
+```
+
+_Sources:_
+
+- https://cloud-images.ubuntu.com/noble/current/
+- https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+
 ## Management Server Setup
 
 Until a secrets management solution is implemented, the Proxmox API token is stored locally on the management server.
