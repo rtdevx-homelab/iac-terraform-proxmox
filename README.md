@@ -62,9 +62,6 @@ Until a secrets management solution is implemented, the Proxmox API token is sto
 ### Tested on
 
 ```SHELL
-PRETTY_NAME="Ubuntu 26.04.1 LTS"
-NAME="Ubuntu"
-VERSION_ID="26.04"
 VERSION="26.04.1 LTS (Resolute Raccoon)"
 ```
 
