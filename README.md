@@ -19,7 +19,7 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 # Prerequisites
 
-## Proxmox Cloudinit image
+## Ubuntu Cloud-Init Template
 
 > NOTE: Ubuntu Cloud-init is an open-source tool designed to automate the initialization and customization of cloud instances during their first boot. It simplifies the process of configuring cloud environments by applying user-defined settings automatically.
 
@@ -287,21 +287,24 @@ are separated across cluster nodes to improve resilience.
 
 > NOTE: Separating more than two nodes can cause issues. Proxmox enforces strict quorum rules and may prevent a cluster node from rebooting if doing so would violate cluster integrity or separation policies.
 
-# Design Decisions
+# Architecture Decision Records (ADRs)
 
-The platform intentionally separates responsibilities:
+The following ADRs capture key architectural decisions made during the design and implementation of the platform.
 
-| Component | Responsibility |
-|------------|---------------|
-| Terraform | Infrastructure lifecycle |
-| Proxmox HA | Runtime workload placement |
-| Cloud-Init | Initial bootstrap |
-| Ansible Pull | Operating system configuration |
-| Docker Roles | Container platform configuration |
+| ADR | Decision | Rationale |
+|------|------------|------------|
+| ADR-001 | Ubuntu 24.04 LTS base image | Standardise on a supported LTS release for consistency, stability, and predictable lifecycle management. |
+| ADR-002 | Separate repositories for Terraform and Ansible | Separates infrastructure provisioning from operating system configuration and reduces coupling between tooling stacks. |
+| ADR-003 | DNS runs outside Docker Swarm | Core platform services should remain available even if the container platform is unavailable or being rebuilt. |
+| ADR-004 | Proxmox HA owns workload placement | Terraform creates infrastructure; Proxmox HA controls runtime scheduling, migration, and failover decisions. |
+| ADR-005 | NFS-backed Terraform state | Provides centralised state storage with NAS snapshots and backups while keeping the platform simple and self-hosted. |
+| ADR-006 | `svc-automation` standard automation account | Establishes a single automation identity for Terraform, Cloud-Init, Ansible Pull, and future operational tasks. |
+| ADR-007 | DHCP with static MAC reservations | Centralises address management within DNS/DHCP services while maintaining predictable host addressing. |
+| ADR-008 | Cloud-Init bootstrap embedded in the template | Bootstrap is delivered through the Ubuntu Cloud-Init template rather than Terraform uploads, reducing complexity and avoiding SSH dependencies. |
+| ADR-009 | Ansible Pull configuration model | Hosts self-configure from Git rather than requiring dedicated Ansible control nodes, inventories, or orchestration infrastructure. |
+| ADR-010 | Resource Pool-based backups | Backup policies are applied to logical workload groups rather than individual VMs, simplifying operations and future scaling. |
 
-This keeps each layer focused on a single responsibility and reduces operational complexity.
-
-## Standard Workflow
+# Standard Workflow
 
 Format code:
 
