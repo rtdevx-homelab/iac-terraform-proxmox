@@ -57,6 +57,10 @@ qm set 901 --serial0 socket --vga serial0
 
 ### 1. Create a user-data file
 
+This will run `https://raw.githubusercontent.com/rtdevx-homelab/iac-ansible-pull/main/scripts/bootstrap.sh` script and enable Ansible pull so the host can now be managed.
+
+Ansible pull repository: https://github.com/rtdevx-homelab/iac-ansible-pull
+
 `nano /mnt/pve/nfs-pve/snippets/user-data.yaml`
 
 ```SHELL
