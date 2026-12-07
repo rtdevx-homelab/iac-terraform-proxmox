@@ -31,7 +31,7 @@ cd /mnt/pve/nfs-pve/template/iso
 wget https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
 
 # Create VM
-qm create 901 --name "tpl-ubuntu-2604-lts" --cores 1 --sockets 1 --memory 2048 --net0 virtio,bridge=vmbr0 --agent 1 --ostype l26
+qm create 901 --name "tpl-ubuntu-2404-lts" --cores 1 --sockets 1 --memory 2048 --net0 virtio,bridge=vmbr0 --agent 1 --ostype l26
 
 # CD into a directory where iso's are located
 # nfs share:
@@ -109,12 +109,6 @@ Until a secrets management solution is implemented, the Proxmox API token is sto
 
 > NOTE: Technical debt. Replace with Vault or equivalent secret management solution in the future.
 
-### Tested on
-
-```SHELL
-Ubuntu 26.04.1 LTS (Resolute Raccoon)
-```
-
 Create the configuration directory:
 
 ```bash
@@ -154,9 +148,13 @@ env | grep TF_VAR
 
 Add to your `.profile`.
 
+```SHELL
+echo "source ~/.config/terraform/proxmox.env" >> ~/.profile
+```
+
 ### Packages
 
-#### Base Packages
+#### Base packages for the management server
 
 ```SHELL
 sudo apt update && sudo apt install -y git unzip jq curl vim awscli tree qemu-guest-agent && sudo reboot
@@ -335,6 +333,7 @@ The following ADRs capture key architectural decisions made during the design an
 | ADR-008 | Cloud-Init bootstrap embedded in the template | Bootstrap is delivered through the Ubuntu Cloud-Init template rather than Terraform uploads, reducing complexity and avoiding SSH dependencies. |
 | ADR-009 | Ansible Pull configuration model | Hosts self-configure from Git rather than requiring dedicated Ansible control nodes, inventories, or orchestration infrastructure. |
 | ADR-010 | Resource Pool-based backups | Backup policies are applied to logical workload groups rather than individual VMs, simplifying operations and future scaling. |
+| ADR-011 | Terraform State | Terraform state stored on NFS rather than S3 or Terraform Cloud. |
 
 # Related Repositories
 
