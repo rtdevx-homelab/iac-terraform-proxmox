@@ -23,35 +23,81 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 > NOTE: Ubuntu Cloud-init is an open-source tool designed to automate the initialization and customization of cloud instances during their first boot. It simplifies the process of configuring cloud environments by applying user-defined settings automatically.
 
-Go to proxmox shell:
+### Create template image
 
 ```SHELL
+# Download the image
+cd /mnt/pve/nfs-pve/template/iso
+wget https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+
 # Create VM
-qm create 900 --memory 2048 --core 1 --name tpl-ubuntu-2604-lts --net0 virtio,bridge=vmbr0
+qm create 901 --name "tpl-ubuntu-2604-lts" --cores 1 --sockets 1 --memory 2048 --net0 virtio,bridge=vmbr0 --agent 1 --ostype l26
 
 # CD into a directory where iso's are located
+# nfs share:
 cd /mnt/pve/nfs-pve/template/iso
 
 # Import Disk
-qm importdisk 900 noble-server-cloudimg-amd64.img ceph-pool-nvme
+qm importdisk 901 noble-server-cloudimg-amd64.img ceph-pool-nvme
 
 # Attach Disk to VM
-qm set 900 --scsihw virtio-scsi-pci -scsi0 ceph-pool-nvme:vm-900-disk-0
+qm set 901 --scsihw virtio-scsi-pci -scsi0 ceph-pool-nvme:vm-901-disk-0,cache=writeback,discard=on
 
 # Set cloudinit (mount another CD drive with CloudInit)
-qm set 900 --ide2 ceph-pool-nvme:cloudinit
+qm set 901 --ide2 ceph-pool-nvme:cloudinit
 
 # Set boot options
-qm set 900 --boot c --bootdisk scsi0
+qm set 901 --boot c --bootdisk scsi0
 
 # Create VGA serial port to use Proxmox KVM in the future
-qm set 900 --serial0 socket --vga serial0
+qm set 901 --serial0 socket --vga serial0
+```
+
+### Add runcmd custom commands to the image
+
+### 1. Create a user-data file
+
+`nano /mnt/pve/nfs-pve/snippets/user-data.yaml`
+
+```SHELL
+#cloud-config
+
+package_update: true
+
+packages:
+  - curl
+
+runcmd:
+  - >
+    bash -c "$(curl -fsSL https://raw.githubusercontent.com/rtdevx-homelab/iac-ansible-pull/main/scripts/bootstrap.sh)"
+```
+### 2. Make the file available to Proxmox
+
+Put the file in a Proxmox snippets-enabled storage. Ensure that snippets are enabled for that storage.
+
+```SHELL
+nano /mnt/pve/nfs-pve/snippets/user-data.yaml
+```
+
+### 3. Attach it to the VM
+
+Set the custom user-data file on the VM, using the storage and file path:
+
+```SHELL
+qm set 901 --cicustom "user=nfs-pve:snippets/user-data.yaml"
+```
+
+## Convert newly created machine to template
+
+```BASH
+qm template 901
 ```
 
 _Sources:_
 
 - https://cloud-images.ubuntu.com/noble/current/
 - https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
+- https://forum.proxmox.com/threads/cloudinit-define-custom-commands-with-runcmd.106219/
 
 ## Management Server Setup
 
