@@ -102,6 +102,8 @@ Verify:
 env | grep TF_VAR
 ```
 
+Add to your `.profile`.
+
 ### Packages
 
 #### Base Packages
