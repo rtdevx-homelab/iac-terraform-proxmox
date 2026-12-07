@@ -13,7 +13,7 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 - Cloud-Init integration
 - Terraform-managed infrastructure
 
-# Modules
+# Terraform Modules
 
 - [./modules/vm](modules/vm#using-the-module)
 
