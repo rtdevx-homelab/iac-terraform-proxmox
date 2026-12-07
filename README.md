@@ -62,7 +62,7 @@ Until a secrets management solution is implemented, the Proxmox API token is sto
 ### Tested on
 
 ```SHELL
-VERSION="26.04.1 LTS (Resolute Raccoon)"
+Ubuntu 26.04.1 LTS (Resolute Raccoon)
 ```
 
 Create the configuration directory:
