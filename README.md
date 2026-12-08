@@ -334,13 +334,14 @@ The following ADRs capture key architectural decisions made during the design an
 | ADR-009 | Ansible Pull configuration model | Hosts self-configure from Git rather than requiring dedicated Ansible control nodes, inventories, or orchestration infrastructure. |
 | ADR-010 | Resource Pool-based backups | Backup policies are applied to logical workload groups rather than individual VMs, simplifying operations and future scaling. |
 | ADR-011 | Terraform state stored on NFS | Provides centralized local state storage with NAS snapshots and backups while avoiding additional cloud dependencies.
+| ADR-012 | Terraform explicit dependencies | Module that is building server sets has dependencies on the previous set. Parallel builds saturate disk I/O. Wait introduced.
 
 # Related Repositories
 
 | Repository | Purpose |
 |------------|---------|
-| `iac-terraform-proxmox` | Provisions and manages infrastructure including virtual machines, HA resources, resource pools, networking, storage configuration, and cloud-init integration. |
-| `iac-ansible-pull` | Manages operating system configuration, baseline hardening, package installation, updates, and workload-specific server roles using Ansible Pull. |
+| `rtdevx-homelab\iac-terraform-proxmox` | Provisions and manages infrastructure including virtual machines, HA resources, resource pools, networking, storage configuration, and cloud-init integration. |
+| `rtdevx-homelab\iac-ansible-pull` | Manages operating system configuration, baseline hardening, package installation, updates, and workload-specific server roles using Ansible Pull. |
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

@@ -131,17 +131,8 @@ locals {
       memory    = 4096
       disk_size = 20
     }
-    "srv-test3" = {
-      name        = "srv-test3"
-      vm_id       = 223
-      mac_address = "2E:0F:EE:86:4F:B2"
-
-      cpu       = 2
-      memory    = 4096
-      disk_size = 20
-    }
   }
-
+  
 }
 
 # INFO: Define Proxmox Resource Pools
