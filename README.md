@@ -362,10 +362,7 @@ The following ADRs capture key architectural decisions made during the design an
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_srv_ansible"></a> [srv\_ansible](#module\_srv\_ansible) | ./modules/vm | n/a |
-| <a name="module_srv_ghactions"></a> [srv\_ghactions](#module\_srv\_ghactions) | ./modules/vm | n/a |
 | <a name="module_srv_swarm_manager"></a> [srv\_swarm\_manager](#module\_srv\_swarm\_manager) | ./modules/vm | n/a |
-| <a name="module_srv_swarm_nodes"></a> [srv\_swarm\_nodes](#module\_srv\_swarm\_nodes) | ./modules/vm | n/a |
 | <a name="module_srv_test"></a> [srv\_test](#module\_srv\_test) | ./modules/vm | n/a |
 
 ## Resources
