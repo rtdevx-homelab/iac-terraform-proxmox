@@ -12,7 +12,7 @@ resource "proxmox_virtual_environment_vm" "this" {
   protection = false
 
   agent {
-    enabled = false
+    enabled = true
   }
 
   clone {

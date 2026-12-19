@@ -20,9 +20,9 @@ module "srv_swarm_manager" {
   pool_id = local.terraform_swarm_pool
 
 }
-/*
-# NOTE: Build Docker Swarm Nodes
 
+# NOTE: Build Docker Swarm Nodes
+/*
 module "srv_swarm_nodes" {
   source = "./modules/vm"
 
@@ -87,9 +87,9 @@ module "srv_ghactions" {
 
   depends_on = [module.srv_ansible] # NOTE: Parallel builds saturate disk I/O. Wait.
 }
-
-# NOTE: Build Test servers
 */
+# NOTE: Build Test servers
+
 module "srv_test" {
   source = "./modules/vm"
 
