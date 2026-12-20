@@ -11,9 +11,13 @@ resource "proxmox_virtual_environment_vm" "this" {
 
   protection = false
 
-  agent {
-    enabled = true
+agent {
+  enabled = true
+
+  wait_for_ip {
+    disabled = true
   }
+}
 
   clone {
     vm_id = var.template_id
