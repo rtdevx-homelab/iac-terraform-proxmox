@@ -356,7 +356,7 @@ The following ADRs capture key architectural decisions made during the design an
 
 | Name | Version |
 |------|---------|
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.124.0 |
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.127.0 |
 | <a name="provider_time"></a> [time](#provider\_time) | 0.14.2 |
 
 ## Modules
