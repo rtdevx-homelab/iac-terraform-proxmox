@@ -204,6 +204,7 @@ resource "proxmox_backup_job" "daily_backup_swarm" {
 
 | Name | Version |
 |------|---------|
+| <a name="provider_null"></a> [null](#provider\_null) | n/a |
 | <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | ~> 0.80 |
 
 ## Modules
@@ -214,6 +215,7 @@ No modules.
 
 | Name | Type |
 |------|------|
+| [null_resource.bootstrap](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
 | [proxmox_haresource.this](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/haresource) | resource |
 | [proxmox_virtual_environment_vm.this](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_vm) | resource |
 
@@ -224,6 +226,8 @@ No modules.
 | <a name="input_cpu"></a> [cpu](#input\_cpu) | n/a | `number` | `1` | no |
 | <a name="input_disk_size"></a> [disk\_size](#input\_disk\_size) | n/a | `number` | `15` | no |
 | <a name="input_ha_enabled"></a> [ha\_enabled](#input\_ha\_enabled) | n/a | `bool` | `true` | no |
+| <a name="input_ipv4_address"></a> [ipv4\_address](#input\_ipv4\_address) | VM IPv4 address in CIDR notation | `string` | n/a | yes |
+| <a name="input_ipv4_gateway"></a> [ipv4\_gateway](#input\_ipv4\_gateway) | VM default gateway | `string` | `"192.168.20.1"` | no |
 | <a name="input_mac_address"></a> [mac\_address](#input\_mac\_address) | n/a | `string` | n/a | yes |
 | <a name="input_memory"></a> [memory](#input\_memory) | n/a | `number` | `4096` | no |
 | <a name="input_name"></a> [name](#input\_name) | n/a | `string` | n/a | yes |
