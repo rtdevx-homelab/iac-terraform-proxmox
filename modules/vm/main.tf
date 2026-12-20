@@ -44,7 +44,8 @@ resource "proxmox_virtual_environment_vm" "this" {
 
     ip_config {
       ipv4 {
-        address = "dhcp"
+        address = var.ipv4_address
+        gateway = var.ipv4_gateway
       }
     }
 
@@ -77,4 +78,34 @@ resource "proxmox_haresource" "this" {
   comment        = "Managed by Terraform"
   failback       = true
   auto_rebalance = true
+}
+
+# INFO: Bootstrap
+
+# NOTE: Ensure `~/.ssh/id_homelab` private key present on the server running terraform or in the vault. Publik key allowing connectivity being injected during Intialization (see `proxmox_virtual_environment_vm.this`)
+
+resource "null_resource" "bootstrap" {
+
+  triggers = {
+    vm_id = proxmox_virtual_environment_vm.this.id
+  }
+
+  depends_on = [
+    proxmox_virtual_environment_vm.this
+  ]
+
+  connection {
+    type        = "ssh"
+    user        = "svc-automation"
+    private_key = file(pathexpand("~/.ssh/id_homelab"))
+
+    host    = split("/", var.ipv4_address)[0] # NOTE: Converts `192.168.1.150/24` into `192.168.1.150`
+    timeout = "5m"
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "curl -fsSL https://raw.githubusercontent.com/rtdevx-homelab/iac-ansible-pull/main/scripts/bootstrap.sh | sudo bash"
+    ]
+  }
 }

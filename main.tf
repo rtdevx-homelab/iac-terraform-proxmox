@@ -7,12 +7,14 @@ module "srv_swarm_manager" {
 
   for_each = local.srv_swarm_manager
 
-  name        = each.key
-  vm_id       = each.value.vm_id
-  cpu         = each.value.cpu
-  memory      = each.value.memory
-  disk_size   = each.value.disk_size
-  mac_address = each.value.mac_address
+  name         = each.key
+  vm_id        = each.value.vm_id
+  cpu          = each.value.cpu
+  memory       = each.value.memory
+  disk_size    = each.value.disk_size
+  ipv4_address = each.value.ipv4_address
+  ipv4_gateway = each.value.ipv4_gateway
+  mac_address  = each.value.mac_address
 
   node_name   = "pve1"
   template_id = 901
@@ -33,7 +35,10 @@ module "srv_swarm_nodes" {
   cpu         = each.value.cpu
   memory      = each.value.memory
   disk_size   = each.value.disk_size
+  ipv4_address = each.value.ipv4_address
+  ipv4_gateway = each.value.ipv4_gateway
   mac_address = each.value.mac_address
+
 
   node_name   = "pve1"
   template_id = 901
@@ -56,6 +61,8 @@ module "srv_ansible" {
   cpu         = each.value.cpu
   memory      = each.value.memory
   disk_size   = each.value.disk_size
+  ipv4_address = each.value.ipv4_address
+  ipv4_gateway = each.value.ipv4_gateway
   mac_address = each.value.mac_address
 
   node_name   = "pve1"
@@ -78,6 +85,8 @@ module "srv_ghactions" {
   cpu         = each.value.cpu
   memory      = each.value.memory
   disk_size   = each.value.disk_size
+  ipv4_address = each.value.ipv4_address
+  ipv4_gateway = each.value.ipv4_gateway
   mac_address = each.value.mac_address
 
   node_name   = "pve1"
@@ -95,12 +104,14 @@ module "srv_test" {
 
   for_each = local.srv_test
 
-  name        = each.key
-  vm_id       = each.value.vm_id
-  cpu         = each.value.cpu
-  memory      = each.value.memory
-  disk_size   = each.value.disk_size
-  mac_address = each.value.mac_address
+  name         = each.key
+  vm_id        = each.value.vm_id
+  cpu          = each.value.cpu
+  memory       = each.value.memory
+  disk_size    = each.value.disk_size
+  ipv4_address = each.value.ipv4_address
+  ipv4_gateway = each.value.ipv4_gateway
+  mac_address  = each.value.mac_address
 
   node_name   = "pve1"
   template_id = 901

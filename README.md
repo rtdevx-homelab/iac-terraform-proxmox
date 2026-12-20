@@ -321,20 +321,21 @@ terraform destroy
 
 The following ADRs capture key architectural decisions made during the design and implementation of the platform.
 
-| ADR | Decision | Rationale |
-|------|------------|------------|
-| ADR-001 | Ubuntu 24.04 LTS base image | Standardise on a supported LTS release for consistency, stability, and predictable lifecycle management. |
-| ADR-002 | Separate repositories for Terraform and Ansible | Separates infrastructure provisioning from operating system configuration and reduces coupling between tooling stacks. |
-| ADR-003 | DNS runs outside Docker Swarm | Core platform services should remain available even if the container platform is unavailable or being rebuilt. |
-| ADR-004 | Proxmox HA owns workload placement | Terraform creates infrastructure; Proxmox HA controls runtime scheduling, migration, and failover decisions. |
-| ADR-005 | NFS-backed Terraform state | Provides centralised state storage with NAS snapshots and backups while keeping the platform simple and self-hosted. |
-| ADR-006 | `svc-automation` standard automation account | Establishes a single automation identity for Terraform, Cloud-Init, Ansible Pull, and future operational tasks. |
-| ADR-007 | DHCP with static MAC reservations | Centralises address management within DNS/DHCP services while maintaining predictable host addressing. |
-| ADR-008 | Cloud-Init bootstrap managed through Proxmox template configuration | Bootstrap is delivered through the Ubuntu Cloud-Init template rather than Terraform uploads, reducing complexity and avoiding SSH dependencies. |
-| ADR-009 | Ansible Pull configuration model | Hosts self-configure from Git rather than requiring dedicated Ansible control nodes, inventories, or orchestration infrastructure. |
-| ADR-010 | Resource Pool-based backups | Backup policies are applied to logical workload groups rather than individual VMs, simplifying operations and future scaling. |
-| ADR-011 | Terraform state stored on NFS | Provides centralized local state storage with NAS snapshots and backups while avoiding additional cloud dependencies.
-| ADR-012 | Terraform explicit dependencies | Module that is building server sets has dependencies on the previous set. Parallel builds saturate disk I/O. Wait introduced.
+|ADR|Decision|Rationale|Supersedes|
+|---|---|---|---|
+|ADR-001|Ubuntu 24.04 LTS base image|Standardise on a supported LTS release for consistency, stability, and predictable lifecycle management.|—|
+|ADR-002|Separate repositories for Terraform and Ansible|Separates infrastructure provisioning from operating system configuration and reduces coupling between tooling stacks.|—|
+|ADR-003|DNS runs outside Docker Swarm|Core platform services remain available independently of the container platform.|—|
+|ADR-004|Proxmox HA owns workload placement|Terraform provisions infrastructure; Proxmox HA manages runtime scheduling, migration, and failover.|—|
+|ADR-005|NFS-backed Terraform state|Provides centralised state storage with NAS snapshots and backups while remaining self-hosted.|—|
+|ADR-006|`svc-automation` standard automation account|Establishes a consistent automation identity for Cloud-Init, SSH, Ansible Pull, and operational tasks.|—|
+|ADR-007|Terraform-managed static IPv4 addressing|Cloud-Init configures IP addresses and gateways defined in Terraform, eliminating DHCP reservation and QEMU Guest Agent dependencies for bootstrap connectivity.|DHCP with static MAC reservations|
+|ADR-008|Terraform `remote-exec` bootstrap|Executes the bootstrap script over SSH after VM creation, avoiding custom Cloud-Init snippets and additional image-building dependencies.|Cloud-Init bootstrap via Proxmox template|
+|ADR-009|Ansible Pull configuration model|Hosts self-configure from Git without requiring dedicated Ansible control nodes or orchestration infrastructure.|—|
+|ADR-010|Resource Pool-based backups|Backup policies target logical workload groups rather than individual VMs, simplifying operations and scaling.|—|
+|ADR-011|Cloud-Init limited to initial VM configuration|Cloud-Init manages hostname, networking, automation account, and SSH keys; bootstrap and ongoing configuration are delegated to Terraform and Ansible Pull.|Duplicate NFS-backed Terraform state decision|
+|ADR-012|Terraform explicit dependencies|Sequential provisioning of VM groups prevents excessive parallel operations from saturating storage I/O.|—|
+|ADR-013|Minimal Ubuntu Cloud-Init template|Retain the standard Ubuntu cloud image and defer Packer or `virt-customize` until dedicated image customisation becomes necessary.|—|
 
 # Related Repositories
 
