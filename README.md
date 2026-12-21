@@ -22,11 +22,25 @@ Terraform configuration for the RTDEVX Homelab Proxmox platform.
 
 ### Ubuntu Cloud-Init Template
 
-> **NOTE:** Cloud-Init configures initial guest identity, networking and SSH access at first boot. Software bootstrap and ongoing configuration are handled separately.
+> **NOTE:** Cloud-Init automates initial guest configuration on first boot. In this platform it provides hostname, networking, the automation account and SSH access. Terraform executes the software bootstrap separately.
 
 #### Create template image
 
-Run these commands on a Proxmox node with access to `nfs-pve` and `ceph-pool-nvme`:
+The Ubuntu Cloud-Init template is created using `scripts/create-template.sh`.
+
+Run the script on a Proxmox node with access to `nfs-pve` and `ceph-pool-nvme`.
+
+```bash
+sudo ./scripts/create-template.sh
+```
+
+The script downloads the Ubuntu cloud image, creates the VM, imports the disk into Ceph, configures Cloud-Init and converts the VM into a reusable template.
+
+> **NOTE:** The script validates the target environment and refuses to overwrite existing VMs or templates. If creation fails, the partially configured VM is retained for troubleshooting.
+
+##### Manual template creation (fallback)
+
+The following commands document the equivalent manual process for troubleshooting or recovery.
 
 ```bash
 # Download the Ubuntu 24.04 LTS cloud image
@@ -34,28 +48,62 @@ cd /mnt/pve/nfs-pve/template/iso
 wget https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
 
 # Create the base VM
-qm create 901 --name tpl-ubuntu-2404-lts --cores 1 --sockets 1 --memory 2048 --net0 virtio,bridge=vmbr0 --agent 1 --ostype l26
+qm create 901 \
+    --name tpl-ubuntu-2404-lts \
+    --cores 1 \
+    --sockets 1 \
+    --memory 2048 \
+    --net0 virtio,bridge=vmbr0 \
+    --agent 1 \
+    --ostype l26
 
-# Import and attach the system disk
+# Import the system disk into Ceph
 qm importdisk 901 noble-server-cloudimg-amd64.img ceph-pool-nvme
-qm set 901 --scsihw virtio-scsi-pci --scsi0 ceph-pool-nvme:vm-901-disk-0,cache=writeback,discard=on
+
+# Attach the imported disk
+qm set 901 \
+    --scsihw virtio-scsi-pci \
+    --scsi0 ceph-pool-nvme:vm-901-disk-0,cache=writeback,discard=on
 
 # Attach the Cloud-Init drive
 qm set 901 --ide2 ceph-pool-nvme:cloudinit
 
-# Configure boot and serial console
+# Configure boot options
 qm set 901 --boot order=scsi0
+
+# Configure serial console
 qm set 901 --serial0 socket --vga serial0
 
-# Convert to a template
+# Convert VM into template
 qm template 901
 ```
 
-> **NOTE:** VM ID `901` and volume name `vm-901-disk-0` assume a new template and first imported disk. Confirm the disk volume reported by `qm importdisk` before attaching it. Do not overwrite an existing VM or template.
+> **NOTE:** VM ID `901` and volume name `vm-901-disk-0` assume a new template and first imported disk. Confirm the actual volume reported by `qm importdisk` or `qm config 901` before attaching it. Do not overwrite an existing VM or template.
 
-> **NOTE:** `--agent 1` enables the Proxmox-side QEMU Guest Agent interface; it does not install the package inside Ubuntu. Bootstrap installs and enables `qemu-guest-agent` later. Static IP configuration means bootstrap does not depend on agent-based IP discovery.
+> **NOTE:** `--agent 1` enables the Proxmox-side QEMU Guest Agent interface but does not install the package inside Ubuntu. Bootstrap installs and enables `qemu-guest-agent` later. Static IPv4 configuration means bootstrap does not depend on guest-agent IP discovery.
 
-**Sources:**
+> **NOTE:** The script discovers the imported disk automatically; the manual procedure assumes a disk identifier. Confirm that both methods result in equivalent VM configurations.
+
+##### Validation
+
+Inspect the resulting template:
+
+```bash
+qm config 901
+```
+
+Confirm:
+
+- The VM is marked as a template.
+- The system disk is attached as `scsi0`.
+- The Cloud-Init drive is attached as `ide2`.
+- Boot order references `scsi0`.
+- The QEMU Guest Agent interface is enabled.
+- A serial console is configured.
+
+> **NOTE:** Template creation alone does not validate guest initialisation. Test a clone and verify Cloud-Init networking, SSH access and bootstrap execution.
+
+##### Sources
 
 - [Ubuntu Noble cloud images](https://cloud-images.ubuntu.com/noble/current/)
 - [Ubuntu Noble AMD64 image](https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img)
@@ -81,48 +129,48 @@ export TF_VAR_proxmox_api_url="https://<proxmox-url>:8006/api2/json"
 export TF_VAR_proxmox_api_token="terraform@pve!provider=<token-secret>"
 ```
 
-The token ID above matches the `provider` token created in **Proxmox Server Setup**. If the actual token has another name, use the exact identifier already configured in Proxmox.
+The token ID shown matches the `provider` token created in **Proxmox Server Setup**. If an existing token uses another identifier, use its actual name consistently.
 
-Secure and load the file:
+Secure and load the environment file:
 
 ```bash
 chmod 600 ~/.config/terraform/proxmox.env
 source ~/.config/terraform/proxmox.env
 ```
 
-Verify variable presence **without displaying the secret**:
+Verify that the variables are populated **without printing the token**:
 
 ```bash
-test -n "${TF_VAR_proxmox_api_url:-}" && echo "Proxmox API URL configured"
+test -n "${TF_VAR_proxmox_api_url:-}" && echo "Proxmox URL configured"
 test -n "${TF_VAR_proxmox_api_token:-}" && echo "Proxmox API token configured"
 ```
 
-Load it for future shell sessions by adding the following line to `~/.profile` (once):
+Add the following line to `~/.profile` once to load the environment automatically:
 
 ```bash
 source ~/.config/terraform/proxmox.env
 ```
 
-#### SSH Configuration (ADR-007, ADR-008)
+#### SSH Configuration (ADR-007 and ADR-008)
 
-Terraform connects from `srv-mgmt1` to newly provisioned VMs using the standard `svc-automation` identity:
+Terraform uses SSH from `srv-mgmt1` to run the initial bootstrap against each VM:
 
-- **ADR-007:** Terraform provides a known static IPv4 address, avoiding a dependency on QEMU Guest Agent for IP discovery.
-- **ADR-008:** Terraform `remote-exec` connects over SSH and executes the initial bootstrap script.
+- **ADR-007:** Terraform provides a known static IPv4 address without needing QEMU Guest Agent IP discovery.
+- **ADR-008:** Terraform `remote-exec` accesses the VM as `svc-automation` to execute bootstrap.
 
-The private key on `srv-mgmt1` must match the public key injected into VM instances through Cloud-Init. **Reuse the existing `id_homelab` key; do not generate a replacement if its public key is already deployed.**
-
-Create the SSH directory and install the existing private key at `~/.ssh/id_homelab` using a secure transfer method:
+The management server must hold the private key corresponding to the public key injected through Cloud-Init. Reuse the existing `id_homelab` key pair; do not generate a replacement when the public key has already been deployed.
 
 ```bash
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
+
+# Secure the existing private key once installed at this path
 chmod 600 ~/.ssh/id_homelab
 ```
 
-> **Security:** Never commit the private key to Git, paste it into Terraform files, or distribute it through the bootstrap script.
+> **Security:** Transfer the private key securely. Never commit it to Git or include it in Terraform configuration, logs or bootstrap scripts.
 
-Edit `~/.ssh/config`:
+Add to `~/.ssh/config`:
 
 ```sshconfig
 Host srv-*
@@ -135,7 +183,7 @@ Host srv-*
 chmod 600 ~/.ssh/config
 ```
 
-The `Host srv-*` rule applies when using matching DNS names; Terraform connects directly to the static IPv4 address and therefore specifies the credentials explicitly:
+This SSH host pattern applies to matching hostnames. Terraform connects by static IP and sets the SSH connection explicitly:
 
 ```hcl
 connection {
@@ -147,7 +195,7 @@ connection {
 }
 ```
 
-Verify connectivity to an already provisioned test VM:
+Verify access to a provisioned test VM:
 
 ```bash
 ssh svc-automation@<vm-ip-address>
@@ -165,7 +213,7 @@ sudo apt update
 sudo apt install -y git unzip jq curl vim awscli tree qemu-guest-agent
 ```
 
-Reboot if required by package or system updates. The management server's QEMU Guest Agent is separate from the agent installed later in managed VMs.
+Reboot if required by system updates. QEMU Guest Agent installed on the management VM is separate from the package installed later on other VMs via bootstrap.
 
 ##### Terraform Installation
 
@@ -178,7 +226,7 @@ sudo apt install -y terraform
 
 ##### Optional: Ansible Installation
 
-Ansible is **not required on `srv-mgmt1`** for the Ansible Pull architecture, but may be installed for local development, testing, or troubleshooting:
+Ansible does not need to run on `srv-mgmt1` for the Ansible Pull architecture. It may be installed for development, testing and troubleshooting:
 
 ```bash
 sudo apt update
@@ -190,23 +238,23 @@ ansible --version
 
 ### Proxmox Server Setup
 
-Run on a Proxmox node with suitable administrative permissions:
+Run this initial setup from a Proxmox node using an administrator account:
 
 ```bash
-# Create the Terraform API user
+# Create Terraform API user
 pveum user add terraform@pve
 
 # Define the Terraform role
 pveum role add TerraformRole -privs "VM.Allocate VM.Audit VM.Clone VM.Config.CDROM VM.Config.CPU VM.Config.Cloudinit VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.PowerMgmt VM.GuestAgent.Audit Datastore.AllocateSpace Datastore.Audit Sys.Audit Sys.Modify SDN.Use Sys.Console Pool.Allocate Pool.Audit Datastore.Allocate VM.Backup"
 
-# Assign the role
+# Assign role to Terraform user
 pveum aclmod / -user terraform@pve -role TerraformRole
 
-# Generate API token: capture its secret when initially created
+# Create provider token and securely record the displayed secret
 pveum user token add terraform@pve provider --privsep 0
 ```
 
-> **NOTE:** With `--privsep 0`, the token inherits the user permissions. Review the role and ACL scope against least-privilege requirements. These are initial setup commands, not intended to run repeatedly against an already-configured user or role.
+> **NOTE:** With `--privsep 0`, the API token inherits the user permissions. Review the role and ACL scope against least-privilege requirements. Do not rerun user, role or token creation against an already configured installation without checking existing objects.
 
 ## Terraform State
 
@@ -224,13 +272,15 @@ Benefits:
 
 > **NOTE:** QNAP Advanced Folder Permissions must be disabled on the NFS share used for Terraform state storage. Enabling them can prevent non-root access despite permissive UNIX permissions.
 
-> **NOTE:** Shared state storage does not itself establish Terraform state locking. Avoid concurrent `terraform apply` runs and document the chosen locking strategy if multiple operators or automation runners are introduced.
+> **NOTE:** A shared NFS location does not automatically provide safe coordination of concurrent Terraform operations. Avoid simultaneous `terraform apply` runs and establish an appropriate state-locking strategy before introducing multiple operators or automation runners.
 
 ## Service Account
 
-All managed servers receive the standard `svc-automation` account. Cloud-Init creates the account and injects its SSH public key. Terraform uses the corresponding private key from `srv-mgmt1` for one-time bootstrap; Ansible Pull subsequently handles ongoing configuration.
+Managed servers use the standard `svc-automation` account. In the Terraform workflow, Cloud-Init provisions the account and injects its SSH public key. Terraform connects using the corresponding private key from `srv-mgmt1`.
 
-The bootstrap account must have the required privilege to run the bootstrap script (for example, appropriately scoped passwordless `sudo`).
+The reusable bootstrap script also creates the account if it is executed manually on a host where the account does not exist. Bootstrap does **not** install SSH public keys.
+
+Bootstrap configures the sudo privileges required for Ansible Pull. Privilege scope should be reviewed as the platform matures.
 
 ## VM Standard
 
@@ -238,15 +288,15 @@ The following baseline is applied to infrastructure-managed Linux servers:
 
 - Ubuntu Server 24.04 LTS
 - Terraform-managed static IPv4 address and gateway
-- Cloud-Init network and host identity configuration
+- Cloud-Init hostname, networking and initial SSH configuration
 - Proxmox HA for production workloads
 - Terraform management
 - Resource Pool membership
-- `svc-automation` account and SSH key injection
-- Bootstrap with Terraform `remote-exec`
-- Ongoing configuration through Ansible Pull
+- `svc-automation` account
+- Terraform `remote-exec` for initial bootstrap
+- Ansible Pull for ongoing configuration
 
-> **NOTE:** Terraform-assigned IPv4 addresses must be unique and excluded from conflicting DHCP allocations. DNS records should match the assigned addresses.
+> **NOTE:** Addresses assigned by Terraform must be unique and excluded from conflicting DHCP allocations. DNS records should correspond to the configured addresses.
 
 ## Naming Convention
 
@@ -271,27 +321,19 @@ Naming follows:
 <type>-<service>-<instance>
 ```
 
-Where possible, names describe purpose rather than implementation details.
+Where possible, names should describe purpose rather than implementation details.
 
 ## High Availability
 
-All production infrastructure is added to Proxmox HA. Terraform registers workloads as HA resources, while Proxmox HA controls runtime placement and failover.
+Production infrastructure is registered with Proxmox HA. Terraform provisions and registers workloads; Proxmox HA controls runtime scheduling, migration and failover.
 
-```text
-Terraform
-    |
-    +-- Create VM
-    |
-    +-- Register VM as HA resource
-```
+Selective affinity or anti-affinity rules are applied where appropriate, for example to separate Docker Swarm managers across cluster nodes.
 
-Selective affinity/anti-affinity rules are used where appropriate, for example to separate Docker Swarm manager VMs across cluster nodes.
-
-> **NOTE:** Strict Proxmox HA affinity rules may prevent workload recovery when placement constraints cannot be satisfied. Evaluate such rules against available cluster capacity and failure scenarios. HA placement policies are distinct from cluster quorum requirements.
+> **NOTE:** Strict HA placement constraints can prevent workloads from recovering if their requirements cannot be met. Evaluate affinity rules against available nodes and failure scenarios. Placement constraints are distinct from cluster quorum requirements.
 
 ## Standard Workflow
 
-Format code:
+Format configuration:
 
 ```bash
 terraform fmt -recursive
@@ -316,7 +358,7 @@ Apply infrastructure:
 terraform apply
 ```
 
-Destroy infrastructure (destructive; review the plan first):
+Review destructive actions before destroying infrastructure:
 
 ```bash
 terraform plan -destroy
@@ -325,15 +367,20 @@ terraform destroy
 
 ### VM Bootstrap
 
-After provisioning and Cloud-Init's initial identity and networking setup, Terraform uses `remote-exec` to connect to the VM's known static IP address with `svc-automation` and execute the bootstrap script.
+After Cloud-Init has established network identity and initial access, Terraform connects over SSH and executes the published `bootstrap.sh` script.
 
-The bootstrap is responsible for:
+Bootstrap:
 
-- Installing required system packages and QEMU Guest Agent
-- Installing Ansible Pull prerequisites
-- Installing and enabling the Ansible Pull systemd service and timer
+- Waits for Cloud-Init to complete when available and enabled, reporting recoverable warnings.
+- Installs Ansible Pull dependencies and QEMU Guest Agent.
+- Handles package-manager lock contention with a bounded wait.
+- Ensures the `svc-automation` account exists and prepares Ansible directory permissions.
+- Installs the Ansible Pull systemd service and timer.
+- Runs the initial `main.yml` configuration before enabling ongoing timer execution.
 
-Subsequent operating system configuration is handled by Ansible Pull. The bootstrap script should be idempotent so retries are safe. A successful VM creation alone does not prove bootstrap or Ansible Pull completed; verify the systemd units and logs on a newly created test instance.
+Further OS configuration is managed through Ansible Pull. Bootstrap should remain rerunnable without duplicating local accounts, and its service and timer status should be verified on a fresh clone.
+
+See `iac-ansible-pull/scripts/README.md` for bootstrap rationale and troubleshooting notes.
 
 ## Architecture Decision Records (ADRs)
 
@@ -359,58 +406,5 @@ The following ADRs capture key architectural decisions made during the design an
 
 | Repository | Purpose |
 |---|---|
-| `rtdevx-homelab/iac-terraform-proxmox` | Provisions and manages VMs, HA resources, resource pools, networking, storage configuration, and Cloud-Init integration. |
-| `rtdevx-homelab/iac-ansible-pull` | Manages operating system configuration, baseline hardening, package installation, updates, and workload-specific server roles using Ansible Pull. |
-
-
-<!-- BEGIN_TF_DOCS -->
-## Requirements
-
-| Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.12 |
-| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | ~> 0.80 |
-
-## Providers
-
-| Name | Version |
-|------|---------|
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.127.0 |
-| <a name="provider_time"></a> [time](#provider\_time) | 0.14.2 |
-
-## Modules
-
-| Name | Source | Version |
-|------|--------|---------|
-| <a name="module_srv_ansible"></a> [srv\_ansible](#module\_srv\_ansible) | ./modules/vm | n/a |
-| <a name="module_srv_ghactions"></a> [srv\_ghactions](#module\_srv\_ghactions) | ./modules/vm | n/a |
-| <a name="module_srv_swarm_manager"></a> [srv\_swarm\_manager](#module\_srv\_swarm\_manager) | ./modules/vm | n/a |
-| <a name="module_srv_swarm_nodes"></a> [srv\_swarm\_nodes](#module\_srv\_swarm\_nodes) | ./modules/vm | n/a |
-| <a name="module_srv_test"></a> [srv\_test](#module\_srv\_test) | ./modules/vm | n/a |
-
-## Resources
-
-| Name | Type |
-|------|------|
-| [proxmox_backup_job.daily_backup_ansible](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/backup_job) | resource |
-| [proxmox_backup_job.daily_backup_ghactions](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/backup_job) | resource |
-| [proxmox_backup_job.daily_backup_swarm](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/backup_job) | resource |
-| [proxmox_harule.keep_swrm_mgr_apart](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/harule) | resource |
-| [proxmox_harule.keep_swrm_node_apart](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/harule) | resource |
-| [proxmox_virtual_environment_pool.terraform_ansible](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_pool) | resource |
-| [proxmox_virtual_environment_pool.terraform_ghactions](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_pool) | resource |
-| [proxmox_virtual_environment_pool.terraform_swarm](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_pool) | resource |
-| [proxmox_virtual_environment_pool.terraform_test](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_pool) | resource |
-| [time_sleep.wait_for_ha_registration](https://registry.terraform.io/providers/hashicorp/time/latest/docs/resources/sleep) | resource |
-
-## Inputs
-
-| Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
-| <a name="input_proxmox_api_token"></a> [proxmox\_api\_token](#input\_proxmox\_api\_token) | n/a | `string` | n/a | yes |
-| <a name="input_proxmox_api_url"></a> [proxmox\_api\_url](#input\_proxmox\_api\_url) | n/a | `string` | n/a | yes |
-
-## Outputs
-
-No outputs.
-<!-- END_TF_DOCS -->
+| `rtdevx-homelab/iac-terraform-proxmox` | Creates and manages infrastructure including VMs, HA resources, resource pools, networking, storage configuration and Cloud-Init integration. |
+| `rtdevx-homelab/iac-ansible-pull` | Manages baseline OS configuration, hardening, packages, updates and workload-specific server roles through Ansible Pull. |
