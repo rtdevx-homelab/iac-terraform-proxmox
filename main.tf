@@ -30,14 +30,14 @@ module "srv_swarm_nodes" {
 
   for_each = local.srv_swarm_nodes
 
-  name        = each.key
-  vm_id       = each.value.vm_id
-  cpu         = each.value.cpu
-  memory      = each.value.memory
-  disk_size   = each.value.disk_size
+  name         = each.key
+  vm_id        = each.value.vm_id
+  cpu          = each.value.cpu
+  memory       = each.value.memory
+  disk_size    = each.value.disk_size
   ipv4_address = each.value.ipv4_address
   ipv4_gateway = each.value.ipv4_gateway
-  mac_address = each.value.mac_address
+  mac_address  = each.value.mac_address
 
 
   node_name   = "pve1"
@@ -56,14 +56,14 @@ module "srv_ansible" {
 
   for_each = local.srv_ansible
 
-  name        = each.key
-  vm_id       = each.value.vm_id
-  cpu         = each.value.cpu
-  memory      = each.value.memory
-  disk_size   = each.value.disk_size
+  name         = each.key
+  vm_id        = each.value.vm_id
+  cpu          = each.value.cpu
+  memory       = each.value.memory
+  disk_size    = each.value.disk_size
   ipv4_address = each.value.ipv4_address
   ipv4_gateway = each.value.ipv4_gateway
-  mac_address = each.value.mac_address
+  mac_address  = each.value.mac_address
 
   node_name   = "pve1"
   template_id = 901
@@ -80,14 +80,14 @@ module "srv_ghactions" {
 
   for_each = local.srv_ghactions
 
-  name        = each.key
-  vm_id       = each.value.vm_id
-  cpu         = each.value.cpu
-  memory      = each.value.memory
-  disk_size   = each.value.disk_size
+  name         = each.key
+  vm_id        = each.value.vm_id
+  cpu          = each.value.cpu
+  memory       = each.value.memory
+  disk_size    = each.value.disk_size
   ipv4_address = each.value.ipv4_address
   ipv4_gateway = each.value.ipv4_gateway
-  mac_address = each.value.mac_address
+  mac_address  = each.value.mac_address
 
   node_name   = "pve1"
   template_id = 901
